@@ -1,0 +1,2 @@
+# Demo conversation logs — do not commit run data or secrets
+*.json

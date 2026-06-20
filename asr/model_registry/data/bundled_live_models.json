@@ -1,0 +1,96 @@
+{
+  "gemini": {
+    "provider": {
+      "id": "gemini",
+      "name": "Google Gemini Live",
+      "api": "bidi_generate_content",
+      "doc": "https://ai.google.dev/api/live"
+    },
+    "models": {
+      "gemini-2.5-flash-native-audio-preview-12-2025": {
+        "name": "Gemini 2.5 Flash Native Audio (Dec 2025)",
+        "family": "gemini-2.5-flash",
+        "status": "preview",
+        "release_date": "2025-12",
+        "modalities": {
+          "input": ["audio", "video", "text"],
+          "output": ["audio", "text"]
+        },
+        "capabilities": {
+          "audio_input": true,
+          "audio_output": true,
+          "video_input": true,
+          "text_input": true,
+          "text_output": true,
+          "function_calling": true,
+          "transcription": true
+        },
+        "limit": {
+          "context": 131072,
+          "output": 8192
+        },
+        "defaults": {
+          "response_modalities": ["AUDIO"],
+          "voice": "Aoede"
+        },
+        "voices": ["Aoede", "Charon", "Fenrir", "Kore", "Puck"]
+      },
+      "gemini-2.5-flash-native-audio-preview-09-2025": {
+        "name": "Gemini 2.5 Flash Native Audio (Sep 2025)",
+        "family": "gemini-2.5-flash",
+        "status": "preview",
+        "release_date": "2025-09",
+        "modalities": {
+          "input": ["audio", "video", "text"],
+          "output": ["audio", "text"]
+        },
+        "capabilities": {
+          "audio_input": true,
+          "audio_output": true,
+          "video_input": true,
+          "text_input": true,
+          "text_output": true,
+          "function_calling": true,
+          "transcription": true
+        },
+        "limit": {
+          "context": 131072,
+          "output": 8192
+        },
+        "defaults": {
+          "response_modalities": ["AUDIO"],
+          "voice": "Aoede"
+        },
+        "voices": ["Aoede", "Charon", "Fenrir", "Kore", "Puck"]
+      },
+      "gemini-3.1-flash-live-preview": {
+        "name": "Gemini 3.1 Flash Live Preview",
+        "family": "gemini-3.1-flash",
+        "status": "preview",
+        "release_date": "2026",
+        "modalities": {
+          "input": ["audio", "video", "text"],
+          "output": ["audio", "text"]
+        },
+        "capabilities": {
+          "audio_input": true,
+          "audio_output": true,
+          "video_input": true,
+          "text_input": true,
+          "text_output": true,
+          "function_calling": true,
+          "transcription": true
+        },
+        "limit": {
+          "context": 131072,
+          "output": 8192
+        },
+        "defaults": {
+          "response_modalities": ["AUDIO"],
+          "voice": "Aoede"
+        },
+        "voices": ["Aoede", "Charon", "Fenrir", "Kore", "Puck"]
+      }
+    }
+  }
+}

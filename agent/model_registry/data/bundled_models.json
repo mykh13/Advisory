@@ -1,0 +1,100 @@
+{
+  "anthropic": {
+    "id": "anthropic",
+    "name": "Anthropic",
+    "models": {
+      "claude-sonnet-4-6": {
+        "id": "claude-sonnet-4-6",
+        "name": "Claude Sonnet 4.6",
+        "family": "claude-sonnet",
+        "limit": {"context": 1000000, "output": 64000},
+        "capabilities": {
+          "reasoning": true,
+          "tool_call": true,
+          "attachment": true,
+          "temperature": true
+        },
+        "modalities": {
+          "input": ["text", "image"],
+          "output": ["text"]
+        }
+      },
+      "claude-haiku-4-5-20251001": {
+        "id": "claude-haiku-4-5-20251001",
+        "name": "Claude Haiku 4.5",
+        "family": "claude-haiku",
+        "limit": {"context": 200000, "output": 8192},
+        "capabilities": {
+          "reasoning": false,
+          "tool_call": true,
+          "attachment": true,
+          "temperature": true
+        },
+        "modalities": {
+          "input": ["text", "image"],
+          "output": ["text"]
+        }
+      }
+    }
+  },
+  "openai": {
+    "id": "openai",
+    "name": "OpenAI",
+    "models": {
+      "gpt-4.1": {
+        "id": "gpt-4.1",
+        "name": "GPT-4.1",
+        "family": "gpt-4",
+        "limit": {"context": 1047576, "output": 32768},
+        "capabilities": {
+          "reasoning": false,
+          "tool_call": true,
+          "attachment": true,
+          "temperature": true
+        },
+        "modalities": {
+          "input": ["text", "image"],
+          "output": ["text"]
+        }
+      },
+      "gpt-5.4": {
+        "id": "gpt-5.4",
+        "name": "GPT-5.4",
+        "family": "gpt-5",
+        "limit": {"context": 400000, "output": 128000},
+        "capabilities": {
+          "reasoning": true,
+          "tool_call": true,
+          "attachment": true,
+          "temperature": false
+        },
+        "modalities": {
+          "input": ["text", "image"],
+          "output": ["text"]
+        }
+      }
+    }
+  },
+  "deepseek": {
+    "id": "deepseek",
+    "name": "DeepSeek",
+    "models": {
+      "deepseek-chat": {
+        "id": "deepseek-chat",
+        "name": "DeepSeek Chat",
+        "family": "deepseek",
+        "limit": {"context": 128000, "output": 8192},
+        "capabilities": {
+          "reasoning": false,
+          "tool_call": true,
+          "attachment": false,
+          "temperature": true
+        },
+        "modalities": {
+          "input": ["text"],
+          "output": ["text"]
+        }
+      }
+    }
+  }
+}

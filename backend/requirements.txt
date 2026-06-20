@@ -1,0 +1,5 @@
+# Backend runtime deps. Google + all HTTP is stdlib urllib — no google-client/httpx.
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.0
+# agent/ is imported as a package (document writer + chat loop) from the repo root.

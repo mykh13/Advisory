@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Real-time ASR Demo</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #0f1419;
+        --panel: #1a2332;
+        --border: #2d3a4d;
+        --text: #e7edf5;
+        --muted: #8fa3bf;
+        --accent: #4da3ff;
+        --gcp: #34a853;
+        --ok: #3ecf8e;
+        --warn: #ffb020;
+        --danger: #ff6b6b;
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+      }
+
+      main {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 24px 16px 48px;
+      }
+
+      h1 { margin: 0 0 8px; font-size: 1.5rem; }
+      h2 { margin: 0 0 12px; font-size: 1rem; }
+
+      .subtitle {
+        color: var(--muted);
+        margin: 0 0 20px;
+        line-height: 1.5;
+      }
+
+      .config-grid {
+        display: grid;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+
+      @media (min-width: 760px) {
+        .config-grid { grid-template-columns: 1fr 1fr; }
+      }
+
+      section.card {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--panel);
+        padding: 14px;
+      }
+
+      section.card.gemini { border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
+      section.card.gcp { border-color: color-mix(in srgb, var(--gcp) 35%, var(--border)); }
+
+      .card-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .badge {
+        font-size: 0.75rem;
+        padding: 3px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        color: var(--muted);
+      }
+
+      .badge.ok {
+        color: var(--ok);
+        border-color: color-mix(in srgb, var(--ok) 40%, var(--border));
+      }
+
+      .badge.warn {
+        color: var(--warn);
+        border-color: color-mix(in srgb, var(--warn) 40%, var(--border));
+      }
+
+      label {
+        display: grid;
+        gap: 6px;
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin-bottom: 10px;
+      }
+
+      label:last-child { margin-bottom: 0; }
+
+      input, select, textarea, button { font: inherit; }
+
+      input, select, textarea {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      textarea {
+        min-height: 88px;
+        resize: vertical;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.8rem;
+      }
+
+      .env-meta {
+        font-size: 0.82rem;
+        color: var(--muted);
+        line-height: 1.55;
+        margin: 0;
+      }
+
+      .env-meta code { color: var(--text); }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: end;
+        margin-bottom: 16px;
+      }
+
+      .toolbar select { min-width: 220px; }
+      .toolbar .model-select select { min-width: 300px; }
+
+      button {
+        padding: 10px 16px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--panel);
+        color: var(--text);
+        cursor: pointer;
+      }
+
+      button.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #041018;
+        font-weight: 600;
+      }
+
+      button.secondary {
+        background: transparent;
+      }
+
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .status {
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--panel);
+        margin-bottom: 16px;
+        font-size: 0.95rem;
+      }
+
+      .status.ok { border-color: color-mix(in srgb, var(--ok) 50%, var(--border)); }
+      .status.warn { border-color: color-mix(in srgb, var(--warn) 50%, var(--border)); }
+      .status.error { border-color: color-mix(in srgb, var(--danger) 50%, var(--border)); }
+
+      section.panel {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--panel);
+        overflow: hidden;
+        min-height: 320px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      section.panel header {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--border);
+        font-weight: 600;
+      }
+
+      section.panel .body {
+        padding: 14px;
+        white-space: pre-wrap;
+        line-height: 1.55;
+        flex: 1;
+        overflow: auto;
+      }
+
+      .hint {
+        margin-top: 16px;
+        color: var(--muted);
+        font-size: 0.85rem;
+        line-height: 1.5;
+      }
+
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.85em;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Real-time ASR Demo</h1>
+      <p class="subtitle">
+        Pick a provider below. Credentials are loaded from <code>asr/.env</code> only —
+        edit that file and restart the server to change keys or GCP project settings.
+      </p>
+
+      <div class="toolbar">
+        <label>
+          ASR provider
+          <select id="providerSelect">
+            <option value="gemini_live">Gemini Live (Google AI Studio)</option>
+            <option value="gcp_stt">Cloud Speech-to-Text (GCP)</option>
+          </select>
+        </label>
+        <label class="model-select">
+          Model
+          <select id="modelSelect" disabled>
+            <option value="">Loading models…</option>
+          </select>
+        </label>
+        <button id="startBtn" class="primary" disabled>Start listening</button>
+        <button id="stopBtn" disabled>Stop</button>
+      </div>
+
+      <div class="config-grid">
+        <section class="card gemini">
+          <div class="card-head">
+            <h2>Google AI Studio</h2>
+            <span id="geminiBadge" class="badge warn">Checking…</span>
+          </div>
+          <p id="geminiEnvMeta" class="env-meta">
+            Uses <code>GEMINI_API_KEY</code> from <code>asr/.env</code>.
+          </p>
+        </section>
+
+        <section class="card gcp">
+          <div class="card-head">
+            <h2>Google Cloud Platform</h2>
+            <span id="gcpBadge" class="badge warn">Checking…</span>
+          </div>
+          <p id="gcpEnvMeta" class="env-meta">
+            Uses <code>GOOGLE_CLOUD_PROJECT</code>, <code>GOOGLE_APPLICATION_CREDENTIALS</code>,
+            and <code>GCP_STT_*</code> from <code>asr/.env</code>.
+          </p>
+        </section>
+      </div>
+
+      <div id="status" class="status warn">Initializing…</div>
+
+      <section class="panel">
+        <header id="transcriptHeader">Live transcript</header>
+        <div id="inputTranscript" class="body"></div>
+      </section>
+
+      <p class="hint" id="providerHint"></p>
+    </main>
+
+    <script>
+      const providerSelect = document.getElementById("providerSelect");
+      const modelSelect = document.getElementById("modelSelect");
+      const startBtn = document.getElementById("startBtn");
+      const stopBtn = document.getElementById("stopBtn");
+      const statusEl = document.getElementById("status");
+      const inputTranscriptEl = document.getElementById("inputTranscript");
+      const transcriptHeaderEl = document.getElementById("transcriptHeader");
+      const providerHintEl = document.getElementById("providerHint");
+      const geminiBadge = document.getElementById("geminiBadge");
+      const gcpBadge = document.getElementById("gcpBadge");
+      const geminiEnvMeta = document.getElementById("geminiEnvMeta");
+      const gcpEnvMeta = document.getElementById("gcpEnvMeta");
+
+      const TARGET_SAMPLE_RATE = 16000;
+      const CHUNK_MS = 100;
+      const STORAGE_KEY = "asr-demo-ui-v1";
+
+      let ws = null;
+      let mediaStream = null;
+      let audioContext = null;
+      let processor = null;
+      let sourceNode = null;
+      let running = false;
+      let pcmBuffer = [];
+      let lastCloseMessage = "";
+      let resumptionHandle = "";
+      let configSnapshot = null;
+
+      function setStatus(message, tone = "warn") {
+        statusEl.textContent = message;
+        statusEl.className = `status ${tone}`;
+      }
+
+      function setBadge(el, ok, label) {
+        el.textContent = label;
+        el.className = `badge ${ok ? "ok" : "warn"}`;
+      }
+
+      function currentProvider() {
+        return providerSelect.value;
+      }
+
+      function saveUiState() {
+        sessionStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            provider: providerSelect.value,
+            model: modelSelect.value,
+          }),
+        );
+      }
+
+      function restoreUiState() {
+        try {
+          const raw = sessionStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (saved.provider) providerSelect.value = saved.provider;
+        } catch {
+          // ignore
+        }
+      }
+
+      function wsUrl() {
+        const proto = location.protocol === "https:" ? "wss:" : "ws:";
+        const params = new URLSearchParams({
+          provider: currentProvider(),
+          model: modelSelect.value,
+        });
+        if (resumptionHandle) params.set("resumptionHandle", resumptionHandle);
+        return `${proto}//${location.host}/ws?${params.toString()}`;
+      }
+
+      function updateProviderUi() {
+        const provider = currentProvider();
+        if (provider === "gcp_stt") {
+          transcriptHeaderEl.textContent = "Live transcript (Cloud Speech-to-Text)";
+          providerHintEl.innerHTML =
+            "GCP Chirp streaming resets every ~5 minutes. Interim results appear as you speak when enabled in <code>asr/.env</code>.";
+        } else {
+          transcriptHeaderEl.textContent = "Live transcript (Gemini inputAudioTranscription)";
+          providerHintEl.innerHTML =
+            "Gemini Live WebSocket resets ~every 10 minutes (code 1011). Session resumption may preserve context on reconnect.";
+        }
+      }
+
+      function populateModels(provider, models, defaultModel) {
+        modelSelect.innerHTML = "";
+        for (const model of models) {
+          const opt = document.createElement("option");
+          opt.value = model.id;
+          opt.textContent = `${model.name} (${model.id})`;
+          modelSelect.appendChild(opt);
+        }
+        if (defaultModel && models.some((m) => m.id === defaultModel)) {
+          modelSelect.value = defaultModel;
+        } else if (models[0]) {
+          modelSelect.value = models[0].id;
+        }
+        modelSelect.disabled = false;
+
+        try {
+          const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "{}");
+          if (saved.provider === provider && saved.model && models.some((m) => m.id === saved.model)) {
+            modelSelect.value = saved.model;
+          }
+        } catch {
+          // ignore
+        }
+      }
+
+      function refreshBadges(config) {
+        const gemini = config.providers.gemini_live;
+        const gcp = config.providers.gcp_stt;
+        setBadge(
+          geminiBadge,
+          gemini.configured,
+          gemini.configured
+            ? `Ready${gemini.apiKeyPreview ? ` (${gemini.apiKeyPreview})` : ""}`
+            : "Missing GEMINI_API_KEY in .env",
+        );
+        const gcpReady = gcp.configured && gcp.hasCredentials;
+        let gcpBadgeLabel = "Missing GOOGLE_CLOUD_PROJECT in .env";
+        if (gcp.configured && !gcp.hasCredentials) {
+          gcpBadgeLabel = "Missing GCP credentials";
+        } else if (gcpReady) {
+          gcpBadgeLabel = `Project ${gcp.projectId}`;
+        }
+        setBadge(gcpBadge, gcpReady, gcpBadgeLabel);
+        geminiEnvMeta.innerHTML = gemini.configured
+          ? `<code>GEMINI_API_KEY</code> loaded from <code>asr/.env</code>${gemini.apiKeyPreview ? ` (${gemini.apiKeyPreview})` : ""}.`
+          : `Set <code>GEMINI_API_KEY</code> in <code>asr/.env</code> and restart the server.`;
+        let gcpAuthText;
+        if (gcp.hasCredentials) {
+          gcpAuthText =
+            gcp.authMode === "adc"
+              ? "Application Default Credentials (ADC)"
+              : gcp.authMode === "json"
+                ? "service account JSON from <code>GOOGLE_APPLICATION_CREDENTIALS_JSON</code>"
+                : "service account key file from <code>GOOGLE_APPLICATION_CREDENTIALS</code>";
+        } else if (gcp.authError) {
+          gcpAuthText = gcp.authError;
+        } else {
+          gcpAuthText =
+            "no credentials — set <code>GOOGLE_APPLICATION_CREDENTIALS</code> or run <code>gcloud auth application-default login</code>";
+        }
+        const apiKeyNote = gcp.apiKeyIgnored
+          ? " <strong>Note:</strong> <code>GCP_API_KEY</code> is not used by the Cloud STT SDK."
+          : "";
+        gcpEnvMeta.innerHTML = gcp.configured
+          ? `Project <code>${gcp.projectId}</code>, model <code>${gcp.model}</code>, location <code>${gcp.location}</code>, languages <code>${gcp.languageCodes.join(", ")}</code>. Auth: ${gcpAuthText}.${apiKeyNote}`
+          : `Set <code>GOOGLE_CLOUD_PROJECT</code> and GCP auth in <code>asr/.env</code>, then restart the server.`;
+      }
+
+      async function parseJsonResponse(res, label) {
+        const contentType = res.headers.get("content-type") || "";
+        if (!contentType.includes("application/json")) {
+          throw new Error(
+            `${label} returned HTML instead of JSON — restart the demo server (cd asr/demo && pnpm start) and reload this page.`,
+          );
+        }
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.message || `${label} failed (${res.status})`);
+        }
+        return data;
+      }
+
+      async function loadConfig() {
+        const provider = currentProvider();
+        const res = await fetch(`/api/config?provider=${encodeURIComponent(provider)}`);
+        configSnapshot = await parseJsonResponse(res, "Config API");
+        refreshBadges(configSnapshot);
+
+        const providerData = configSnapshot.providers[provider];
+        const defaultModel =
+          provider === "gcp_stt" ? providerData.model : providerData.defaultModel;
+        populateModels(provider, providerData.models, defaultModel);
+
+        const healthRes = await fetch(`/api/health?provider=${encodeURIComponent(provider)}`);
+        const health = await parseJsonResponse(healthRes, "Health API");
+        updateProviderUi();
+
+        if (!health.ok) {
+          let msg;
+          if (provider === "gcp_stt") {
+            if (!health.projectId) {
+              msg = "Configure GOOGLE_CLOUD_PROJECT in asr/.env and restart the server.";
+            } else if (!health.hasCredentials) {
+              msg =
+                health.authError ||
+                "GCP credentials missing. Set GOOGLE_APPLICATION_CREDENTIALS to a service account JSON path in asr/.env, or run: gcloud auth application-default login";
+            } else {
+              msg = "GCP Speech-to-Text is not ready — check asr/.env and restart the server.";
+            }
+          } else {
+            msg = "Configure GEMINI_API_KEY in asr/.env and restart the server.";
+          }
+          setStatus(msg, "error");
+          startBtn.disabled = true;
+          return;
+        }
+
+        setStatus(
+          provider === "gcp_stt"
+            ? `Ready — Cloud STT ${health.sttModel} @ ${health.sttLocation} (from .env)`
+            : `Ready — Gemini Live ${health.defaultModel} (from .env)`,
+          "ok",
+        );
+        startBtn.disabled = false;
+      }
+
+      function floatTo16BitPCM(float32Array) {
+        const out = new Int16Array(float32Array.length);
+        for (let i = 0; i < float32Array.length; i += 1) {
+          const s = Math.max(-1, Math.min(1, float32Array[i]));
+          out[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+        }
+        return out;
+      }
+
+      function downsampleBuffer(buffer, inputRate, outputRate) {
+        if (outputRate === inputRate) return buffer;
+        const ratio = inputRate / outputRate;
+        const newLength = Math.round(buffer.length / ratio);
+        const result = new Float32Array(newLength);
+        let offsetResult = 0;
+        let offsetBuffer = 0;
+        while (offsetResult < result.length) {
+          const nextOffsetBuffer = Math.round((offsetResult + 1) * ratio);
+          let accum = 0;
+          let count = 0;
+          for (let i = offsetBuffer; i < nextOffsetBuffer && i < buffer.length; i += 1) {
+            accum += buffer[i];
+            count += 1;
+          }
+          result[offsetResult] = count ? accum / count : 0;
+          offsetResult += 1;
+          offsetBuffer = nextOffsetBuffer;
+        }
+        return result;
+      }
+
+      function arrayBufferToBase64(buffer) {
+        const bytes = new Uint8Array(buffer);
+        let binary = "";
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+        }
+        return btoa(binary);
+      }
+
+      function flushAudioChunk() {
+        if (!ws || ws.readyState !== WebSocket.OPEN || pcmBuffer.length === 0) return;
+        const merged = new Int16Array(pcmBuffer.reduce((sum, arr) => sum + arr.length, 0));
+        let offset = 0;
+        for (const chunk of pcmBuffer) {
+          merged.set(chunk, offset);
+          offset += chunk.length;
+        }
+        pcmBuffer = [];
+        ws.send(
+          JSON.stringify({
+            realtimeInput: {
+              audio: {
+                mimeType: `audio/pcm;rate=${TARGET_SAMPLE_RATE}`,
+                data: arrayBufferToBase64(merged.buffer),
+              },
+            },
+          }),
+        );
+      }
+
+      async function startMic() {
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 },
+          video: false,
+        });
+
+        audioContext = new AudioContext();
+        sourceNode = audioContext.createMediaStreamSource(mediaStream);
+        processor = audioContext.createScriptProcessor(4096, 1, 1);
+
+        const samplesPerChunk = Math.floor((TARGET_SAMPLE_RATE * CHUNK_MS) / 1000);
+        const chunkTimer = setInterval(flushAudioChunk, CHUNK_MS);
+
+        processor.onaudioprocess = (event) => {
+          if (!running) return;
+          const input = event.inputBuffer.getChannelData(0);
+          const downsampled = downsampleBuffer(input, audioContext.sampleRate, TARGET_SAMPLE_RATE);
+          pcmBuffer.push(floatTo16BitPCM(downsampled));
+          const total = pcmBuffer.reduce((sum, arr) => sum + arr.length, 0);
+          if (total >= samplesPerChunk) flushAudioChunk();
+        };
+
+        sourceNode.connect(processor);
+        processor.connect(audioContext.destination);
+        processor._chunkTimer = chunkTimer;
+      }
+
+      function stopMic() {
+        if (processor?._chunkTimer) clearInterval(processor._chunkTimer);
+        processor?.disconnect();
+        sourceNode?.disconnect();
+        mediaStream?.getTracks().forEach((t) => t.stop());
+        audioContext?.close();
+        processor = null;
+        sourceNode = null;
+        mediaStream = null;
+        audioContext = null;
+        pcmBuffer = [];
+      }
+
+      function appendText(el, text) {
+        if (!text) return;
+        el.textContent += text;
+        el.scrollTop = el.scrollHeight;
+      }
+
+      function handleServerMessage(raw) {
+        let msg;
+        try {
+          msg = JSON.parse(raw);
+        } catch {
+          return;
+        }
+
+        if (msg.type === "status" || msg.type === "error") {
+          setStatus(msg.message, msg.type === "error" ? "error" : "warn");
+          return;
+        }
+        if (msg.type === "goAway") {
+          setStatus(msg.message, "warn");
+          return;
+        }
+        if (msg.type === "resumptionHandle") {
+          resumptionHandle = msg.handle || "";
+          return;
+        }
+        if (msg.type === "closed") {
+          lastCloseMessage = msg.message || `Connection closed (${msg.code || "?"})`;
+          setStatus(lastCloseMessage, msg.fatal ? "error" : "warn");
+          return;
+        }
+        if (msg.type === "ready") {
+          setStatus(msg.message, "ok");
+          return;
+        }
+        if (msg.error) {
+          setStatus(msg.error, "error");
+          return;
+        }
+
+        const serverContent = msg.serverContent || msg;
+        const inputTx = serverContent.inputTranscription?.text;
+        if (inputTx) appendText(inputTranscriptEl, inputTx);
+        if (serverContent.turnComplete) appendText(inputTranscriptEl, "\n");
+      }
+
+      async function startSession() {
+        inputTranscriptEl.textContent = "";
+        lastCloseMessage = "";
+        running = true;
+        startBtn.disabled = true;
+        stopBtn.disabled = false;
+        providerSelect.disabled = true;
+        modelSelect.disabled = true;
+        setStatus("Opening session…", "warn");
+
+        ws = new WebSocket(wsUrl());
+        ws.onopen = async () => {
+          try {
+            await startMic();
+            const waiting =
+              currentProvider() === "gcp_stt"
+                ? "Microphone active — connecting to Cloud Speech-to-Text…"
+                : "Microphone active — waiting for Gemini setup…";
+            setStatus(waiting, "warn");
+          } catch (err) {
+            setStatus(`Microphone error: ${err.message}`, "error");
+            stopSession();
+          }
+        };
+        ws.onmessage = (event) => handleServerMessage(event.data);
+        ws.onerror = () => {
+          if (!lastCloseMessage) setStatus("WebSocket error — check server on port 8787", "error");
+        };
+        ws.onclose = (event) => {
+          if (running) {
+            const detail =
+              lastCloseMessage ||
+              `Connection lost (code ${event.code}${event.reason ? `: ${event.reason}` : ""})`;
+            setStatus(detail, "error");
+          }
+          stopSession(false);
+        };
+      }
+
+      function stopSession(closeWs = true) {
+        running = false;
+        stopMic();
+        if (closeWs && ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ realtimeInput: { audioStreamEnd: true } }));
+          ws.close();
+        }
+        ws = null;
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+        providerSelect.disabled = false;
+        modelSelect.disabled = false;
+      }
+
+      function stopSessionUser() {
+        resumptionHandle = "";
+        stopSession();
+      }
+
+      providerSelect.addEventListener("change", async () => {
+        saveUiState();
+        updateProviderUi();
+        modelSelect.disabled = true;
+        await loadConfig().catch((err) => setStatus(`Failed to load config: ${err.message}`, "error"));
+      });
+
+      startBtn.addEventListener("click", startSession);
+      stopBtn.addEventListener("click", () => stopSessionUser());
+
+      restoreUiState();
+      loadConfig().catch((err) => setStatus(`Failed to load config: ${err.message}`, "error"));
+    </script>
+  </body>
+</html>

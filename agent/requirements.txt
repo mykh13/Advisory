@@ -1,0 +1,7 @@
+# Runtime deps for the agent ReAct engine.
+# HTTP is stdlib (urllib) — no openai/httpx needed; Gemini is reached via its
+# OpenAI-compatible endpoint through the model registry (custom provider).
+pydantic>=2.0
+
+# dev / tests
+# pytest>=8.0

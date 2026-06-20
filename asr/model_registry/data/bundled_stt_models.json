@@ -1,0 +1,64 @@
+{
+  "google_cloud_stt": {
+    "provider": {
+      "id": "google_cloud_stt",
+      "name": "Google Cloud Speech-to-Text",
+      "api": "streaming_recognize_v2",
+      "doc": "https://cloud.google.com/speech-to-text/v2/docs/streaming-recognize"
+    },
+    "models": {
+      "chirp_3": {
+        "name": "Chirp 3 (recommended streaming ASR)",
+        "family": "chirp",
+        "status": "ga",
+        "release_date": "2025",
+        "capabilities": {
+          "streaming": true,
+          "batch": true,
+          "sync": true,
+          "diarization": true,
+          "automatic_language_detection": true
+        },
+        "defaults": {
+          "locations": ["us", "eu"],
+          "language_codes": ["en-US"],
+          "sample_rate_hz": 16000,
+          "encoding": "LINEAR16"
+        }
+      },
+      "chirp_2": {
+        "name": "Chirp 2 (multilingual, denoiser support)",
+        "family": "chirp",
+        "status": "ga",
+        "release_date": "2024",
+        "capabilities": {
+          "streaming": true,
+          "batch": true,
+          "sync": true,
+          "denoiser": true
+        },
+        "defaults": {
+          "locations": ["us-central1", "europe-west4", "asia-southeast1"],
+          "language_codes": ["en-US"],
+          "sample_rate_hz": 16000,
+          "encoding": "LINEAR16"
+        }
+      },
+      "long": {
+        "name": "Long audio (legacy v2)",
+        "family": "classic",
+        "status": "ga",
+        "capabilities": {
+          "streaming": true,
+          "batch": true
+        },
+        "defaults": {
+          "locations": ["global"],
+          "language_codes": ["en-US"],
+          "sample_rate_hz": 16000,
+          "encoding": "LINEAR16"
+        }
+      }
+    }
+  }
+}
