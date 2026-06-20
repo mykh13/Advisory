@@ -1,0 +1,3 @@
+$ next dev -- -p 3000
+[ELIFECYCLE] Command failed.
+ ⨯ Invalid project directory provided, no such directory: /home/fintech/frontend/-p

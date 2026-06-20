@@ -5,6 +5,10 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 .mypy_cache/
+.coverage
+htmlcov/
+dist/
+build/
 
 # Node / Next.js
 node_modules/
@@ -13,10 +17,42 @@ out/
 build/
 *.tsbuildinfo
 
-# Environment & secrets
+# Environment & secrets (keep .env.example tracked)
 .env
 .env.*
 !.env.example
+
+# agent/ — secrets & build artifacts (source stays tracked)
+agent/.env
+agent/.venv/
+agent/**/__pycache__/
+agent/.pytest_cache/
+agent/.mypy_cache/
+agent/**/*.egg-info/
+agent/.coverage
+
+# asr/ — secrets & build artifacts (source stays tracked)
+asr/.env
+asr/.venv/
+asr/**/__pycache__/
+asr/.pytest_cache/
+asr/.mypy_cache/
+asr/**/*.egg-info/
+asr/demo/node_modules/
+
+# backend/ — secrets & build artifacts (source stays tracked)
+backend/.env
+backend/.venv/
+backend/**/__pycache__/
+backend/.pytest_cache/
+backend/.mypy_cache/
+backend/**/*.egg-info/
+backend/.coverage
+
+# Entire directories to exclude
+plan/**
+tests/
+RAG/
 
 # Browser binaries (Playwright)
 .playwright-browsers/
